@@ -7,4 +7,6 @@ services:
     env_file:
       - .env
     ports:
+      # 127.0.0.1 = hanya dari mesin ini. Hapus prefix itu
+      # (jadi "5000:5000") kalau mau diakses dari LAN.
       - "127.0.0.1:5000:5000"
