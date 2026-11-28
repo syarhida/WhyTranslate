@@ -50,6 +50,19 @@
     submitBtn.disabled = input.value.trim().length === 0;
   }
 
+  // Tukar bahasa tidak bisa dipakai saat sumber = "Deteksi otomatis":
+  // dropdown target tidak punya pilihan otomatis, jadi swap lama
+  // (source="" -> target="EN", lalu target="" -> fallback "EN")
+  // berakhir dengan sumber dan target sama-sama EN lalu error.
+  // Tombol dimatikan selama sumber masih otomatis.
+  function updateSwapState() {
+    const auto = sourceLang.value === "";
+    swapBtn.disabled = auto;
+    swapBtn.title = auto
+      ? "Pilih bahasa sumber dulu untuk menukar bahasa"
+      : "Tukar bahasa";
+  }
+
   async function refreshUsage() {
     const fill = document.getElementById("usage-fill");
     const label = document.getElementById("usage-label");
@@ -186,7 +199,13 @@
 
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        throw new Error(data.detail || "Terjadi kesalahan tak dikenal.");
+        // Pydantic 422 mengembalikan detail sebagai array [{msg, ...}],
+        // sementara error app mengembalikan string. Samakan jadi string.
+        const detail = data.detail;
+        const message = Array.isArray(detail)
+          ? detail.map((d) => d.msg || d).join("; ")
+          : detail;
+        throw new Error(message || "Terjadi kesalahan tak dikenal.");
       }
 
       setResult(data.translation);
@@ -202,10 +221,12 @@
   });
 
   swapBtn.addEventListener("click", () => {
+    // Guard ganda selain tombol disabled: jangan swap dari auto.
+    if (!sourceLang.value) return;
     const tmp = sourceLang.value;
     sourceLang.value = targetLang.value;
     targetLang.value = tmp;
-    if (!targetLang.value) targetLang.value = "EN";
+    updateSwapState();
 
     if (lastResult && input.value.trim()) {
       input.value = lastResult;
@@ -214,6 +235,8 @@
       form.requestSubmit();
     }
   });
+
+  sourceLang.addEventListener("change", updateSwapState);
 
   copyBtn.addEventListener("click", copyResultText);
 
@@ -231,5 +254,6 @@
 
   updateCharCount();
   updateSubmitState();
+  updateSwapState();
   refreshUsage();
 })();
