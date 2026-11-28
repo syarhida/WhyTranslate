@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WhyTranslate</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1 class="brand">WhyTranslate</h1>
+    <span id="usage-line" class="chip usage-chip" role="status" aria-live="polite" title="">
+      <span class="usage-label" id="usage-label">Kuota</span>
+      <span class="usage-track" id="usage-track">
+        <span id="usage-fill" class="usage-fill"></span>
+      </span>
+    </span>
+  </header>
+
+  <main class="container">
+    <form id="translate-form" autocomplete="off">
+      <section class="card" aria-label="Penerjemah">
+        <div class="pane">
+          <label class="lang-label" for="source-lang">Terjemahkan dari</label>
+          <select id="source-lang" aria-label="Bahasa sumber">
+            <option value="">Deteksi otomatis</option>
+            <option value="NL">Belanda</option>
+            <option value="BG">Bulgaria</option>
+            <option value="CS">Ceko</option>
+            <option value="DA">Denmark</option>
+            <option value="EN">Inggris</option>
+            <option value="ET">Estonia</option>
+            <option value="FI">Finlandia</option>
+            <option value="HU">Hungaria</option>
+            <option value="ID" selected>Indonesia</option>
+            <option value="IT">Italia</option>
+            <option value="JA">Jepang</option>
+            <option value="DE">Jerman</option>
+            <option value="KO">Korea</option>
+            <option value="LV">Latvia</option>
+            <option value="LT">Lituania</option>
+            <option value="ZH">Mandarin</option>
+            <option value="NB">Norwegia (Bokmål)</option>
+            <option value="PL">Polandia</option>
+            <option value="PT">Portugis</option>
+            <option value="FR">Prancis</option>
+            <option value="RO">Rumania</option>
+            <option value="RU">Rusia</option>
+            <option value="SK">Slovakia</option>
+            <option value="SL">Slovenia</option>
+            <option value="ES">Spanyol</option>
+            <option value="SV">Swedia</option>
+            <option value="TR">Turki</option>
+            <option value="UK">Ukraina</option>
+            <option value="EL">Yunani</option>
+          </select>
+          <div class="field-box">
+            <textarea id="text-input" rows="7" maxlength="750"
+              placeholder="Masukkan teks…"></textarea>
+            <span id="char-count" class="counter">0 / 750</span>
+          </div>
+        </div>
+
+        <button type="button" id="swap-btn" class="swap-btn"
+          title="Tukar bahasa" aria-label="Tukar bahasa"></button>
+
+        <div class="pane">
+          <label class="lang-label" for="target-lang">Terjemahkan ke</label>
+          <select id="target-lang" aria-label="Bahasa target">
+            <option value="NL">Belanda</option>
+            <option value="BG">Bulgaria</option>
+            <option value="CS">Ceko</option>
+            <option value="DA">Denmark</option>
+            <option value="EN" selected>Inggris</option>
+            <option value="ET">Estonia</option>
+            <option value="FI">Finlandia</option>
+            <option value="HU">Hungaria</option>
+            <option value="ID">Indonesia</option>
+            <option value="IT">Italia</option>
+            <option value="JA">Jepang</option>
+            <option value="DE">Jerman</option>
+            <option value="KO">Korea</option>
+            <option value="LV">Latvia</option>
+            <option value="LT">Lituania</option>
+            <option value="ZH">Mandarin</option>
+            <option value="NB">Norwegia (Bokmål)</option>
+            <option value="PL">Polandia</option>
+            <option value="PT">Portugis</option>
+            <option value="FR">Prancis</option>
+            <option value="RO">Rumania</option>
+            <option value="RU">Rusia</option>
+            <option value="SK">Slovakia</option>
+            <option value="SL">Slovenia</option>
+            <option value="ES">Spanyol</option>
+            <option value="SV">Swedia</option>
+            <option value="TR">Turki</option>
+            <option value="UK">Ukraina</option>
+            <option value="EL">Yunani</option>
+          </select>
+          <div class="field-box result-field">
+            <button type="button" id="copy-btn" class="copy-btn"
+              title="Salin teks" aria-label="Salin teks"></button>
+            <div id="result-box" class="result-box" aria-live="polite">
+              <p id="result-placeholder" class="result-placeholder">Hasil terjemahan…</p>
+              <p id="result-text" class="result-text" hidden></p>
+              <p id="result-pinyin" class="result-pinyin" hidden></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div id="error-box" class="error-box is-hidden" role="alert"></div>
+
+      <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+      <div class="actions">
+        <button type="submit" id="submit-btn" disabled>Terjemahkan</button>
+        <span class="hint">Tekan Ctrl+Enter di kotak teks untuk menerjemahkan. Maksimal ±750 karakter (±125 kata).</span>
+      </div>
+    </form>
+
+    <footer class="site-footer">
+      Made with ❤️ by Syarif Hidayat · API by DeepL
+    </footer>
+  </main>
+
+  <script src="/static/vendor/pinyin-pro.min.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>
