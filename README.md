@@ -1,59 +1,54 @@
 # WhyTranslate
 
-Terjemahan cepat dan pribadi, langsung dari browser.
+WhyTranslate menerjemahkan teks lewat API DeepL, dari browser. Anda menjalankan servernya sendiri, dengan API key Anda sendiri. Request dikirim langsung ke DeepL, tanpa layanan perantara.
 
-WhyTranslate adalah halaman web sederhana yang menerjemahkan teks lewat API
-DeepL, tanpa harus membuka situs penerjemah lain. Jalankan sendiri di
-laptop, server rumah, atau jaringan kantor.
+Versi: 0.2.0
 
-Versi saat ini: **0.2.0** (sama dengan `version` di `app.py`).
+## Cara kerja
 
-## Kenapa WhyTranslate?
-
-- **Pribadi.** API Key milik Anda, request dikirim langsung ke API DeepL
-  tanpa layanan perantara.
-- **Ringan.** Halaman satu laman, tanpa framework berat, berjalan di
-  belakang Docker.
+Browser mengirim teks ke server ini. Server meneruskannya ke API DeepL
+dan mengembalikan hasil terjemahannya. API key tersimpan di file `.env`
+di server, bukan di browser. Halaman ini satu laman, tanpa framework
+berat di frontend. Mendukung 29 bahasa, plus deteksi otomatis untuk
+bahasa sumber.
 
 ## Persyaratan
 
-- Docker (untuk cara Docker) atau Python 3.12+ (untuk cara lokal)
-- API Key DeepL. Daftar di DeepL dan buat API key:
-  - Key **Free** berakhiran `:fx` dan otomatis memakai `api-free.deepl.com`.
-  - Key **Pro** (tanpa `:fx`) memakai `api.deepl.com`.
-  - Free punya kuota karakter bulanan terbatas, jadi ada batas di app ini.
+- Docker, atau Python 3.12+
+- API key DeepL. Buat key di akun DeepL Anda.
+    - Key yang berakhiran `:fx` memakai `api-free.deepl.com`.
+    - Key lain memakai `api.deepl.com`.
+- Kuota mengikuti plan DeepL Anda. WhyTranslate membatasi tiap request ke
+  750 karakter supaya kuota tidak cepat habis.
 
-## Batasan yang perlu diketahui
+## Batasan
 
-- Maksimal **750 karakter** per terjemahan (sama di UI dan API).
-- Rate limit **30 request per menit per IP** untuk `POST /translate`.
-- Bahasa: 29 bahasa di dropdown UI, termasuk deteksi otomatis untuk sumber.
-  Tombol tukar bahasa mati saat sumber masih "Deteksi otomatis", karena
-  target tidak punya pilihan otomatis.
+- 750 karakter per terjemahan, di UI dan di API.
+- 30 request per menit per IP untuk `POST /translate`.
 
-## Cara Menjalankan
+## Menjalankan
 
-### Opsi A: Docker Compose (paling gampang)
+### Docker Compose
 
-1. Siapkan API Key:
+1. Siapkan API key:
 
-   ```bash
+```bash
    cp .env.example .env
-   ```
+```
 
-   Lalu edit `.env` dan isi `DEEPL_API_KEY` dengan API Key milik Anda.
+   Edit `.env` dan isi `DEEPL_API_KEY` dengan API key Anda.
 
 2. Jalankan:
 
-   ```bash
+```bash
    docker compose up -d --build
-   ```
+```
 
 3. Buka http://localhost:5000
 
    Berhenti: `docker compose down`
 
-### Opsi B: Docker manual
+### Docker manual
 
 ```bash
 cp .env.example .env
@@ -65,7 +60,7 @@ docker run -d --name whytranslate --restart unless-stopped \
   whytranslate:0.2.0
 ```
 
-### Opsi C: Lokal tanpa Docker
+### Tanpa Docker
 
 ```bash
 cp .env.example .env
@@ -78,16 +73,16 @@ uvicorn app:app --host 127.0.0.1 --port 5000
 
 Lalu buka http://localhost:5000
 
-Supaya bisa diakses dari perangkat lain di jaringan, bind ke `0.0.0.0`
+Untuk diakses dari perangkat lain di jaringan, bind ke `0.0.0.0`
 (contoh: `--host 0.0.0.0`, atau di Compose ubah port jadi `"5000:5000"`).
-Ingat: siapa pun di jaringan itu bisa memakai kuota DeepL Anda, rate
-limit per IP di atas tetap berlaku.
+Siapa pun di jaringan bisa memakai kuota DeepL Anda. Rate limit
+per IP di atas tetap berlaku.
 
 ## API
 
 | Method | Path | Fungsi |
-|---|---|---|
-| GET | /health | Mengecek service hidup. Mengembalikan juga `deepl_configured` (true/false). |
+| --- | --- | --- |
+| GET | /health | Mengecek service hidup, termasuk `deepl_configured` (true/false). |
 | GET | /usage | Menampilkan sisa kuota karakter akun DeepL |
 | POST | /translate | Menerjemahkan teks |
 
@@ -99,11 +94,11 @@ curl -s http://localhost:5000/translate \
   -d '{"text":"Halo, selamat pagi! Bagaimana kabar Anda hari ini?","target_lang":"EN"}'
 ```
 
-Error yang dibedakan (bukan lagi semua 502):
+Kalau request gagal, server mengembalikan kode berikut:
 
 | Kondisi | Respons |
-|---|---|
-| `DEEPL_API_KEY` belum diset | 503, "DEEPL_API_KEY belum diset" |
+| --- | --- |
+| `DEEPL_API_KEY` belum diset | 503, "DEEPL\_API\_KEY belum diset" |
 | API key tidak valid | 502, "API key DeepL tidak valid" |
 | Kuota DeepL habis | 502, "Kuota DeepL habis" |
 | Bahasa tidak didukung | 400/422, pesan bahasa tidak didukung |
@@ -124,7 +119,7 @@ python -m pytest -q
 
 ## Disclaimer
 
-WhyTranslate adalah project pribadi dan tidak berafiliasi, disponsori, atau
-disahkan oleh DeepL SE. Project ini hanyalah antarmuka yang memanfaatkan API
-publik DeepL lewat API Key milik Anda. Anda bertanggung jawab atas pemakaian
-API Key dan wajib mematuhi syarat layanan DeepL.
+WhyTranslate tidak berafiliasi dengan DeepL SE, tidak disponsori atau
+disahkan oleh DeepL SE. WhyTranslate memakai API publik DeepL dengan
+API key Anda. Anda bertanggung jawab penuh atas pemakaian key itu dan wajib
+mematuhi syarat layanan DeepL.
